@@ -1,0 +1,6 @@
+---
+app_image: ghcr.io/sonyasot/devops-ci-app
+app_tag: "a15b569977de7afb817a7bb6605ec6074de78511"
+app_container_name: devops-ci-app
+app_host_port: 5000
+app_internal_port: 5000
