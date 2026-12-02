@@ -1,0 +1,39 @@
+---
+- name: Verify deployed configuration
+  hosts: vm
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read effective SSH configuration
+      ansible.builtin.command: /usr/sbin/sshd -T
+      register: sshd_effective
+      changed_when: false
+
+    - name: Verify password and root SSH login are disabled
+      ansible.builtin.assert:
+        that:
+          - "'passwordauthentication no' in sshd_effective.stdout_lines"
+          - "'permitrootlogin no' in sshd_effective.stdout_lines"
+
+    - name: Read application container state
+      community.docker.docker_container_info:
+        name: "{{ app_container_name }}"
+      register: container_info
+
+    - name: Verify container is running
+      ansible.builtin.assert:
+        that:
+          - container_info.exists and container_info.container.State.Running
+        fail_msg: Application container is missing or stopped.
+
+    - name: Check direct application health
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ app_host_port }}/health"
+        return_content: true
+        use_proxy: false
+      register: direct_health
+
+    - name: Verify health payload
+      ansible.builtin.assert:
+        that:
+          - (direct_health.json | default({})).get("status") == "ok"
