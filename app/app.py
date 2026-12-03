@@ -9,11 +9,7 @@ def create_app():
 
     @application.get("/")
     def index():
-        return {
-            "service": "devops-ci-app",
-            "version": "1.1.0-sotnikova",
-            "status": "running",
-        }
+        return {"service": "devops-ci-app", "version": "1.0.0", "status": "running"}
 
     @application.get("/health")
     def health():
